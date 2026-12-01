@@ -88,7 +88,7 @@ return [
 
                             // The poster frames only exist once the video is encoded
                             $thumbnails = ($video['status'] ?? null) === 'ready' && ($library['media_managed'] ?? false)
-                                ? $client->thumbnails($uuid)
+                                ? $client->thumbnails($uuid, $video['thumbnail_url'] ?? null)
                                 : [];
 
                             // Subtitles can only be uploaded to self-hosted libraries

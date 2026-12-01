@@ -125,11 +125,26 @@ class Client
     /**
      * The 10 auto-generated frames to choose the poster from
      *
+     * The API lists the frames by API URLs that only answer with the token
+     * and redirect to the CDN, so the Panel could not load them. All frames
+     * sit next to the current one (`thumb_09.jpg`) on the CDN, so their CDN
+     * URLs are built from `$thumbnailUrl`, the `thumbnail_url` of the video.
+     * This also lets the Panel mark the current frame by comparing URLs.
+     *
      * @return list<array{index: int, url: string}>
      */
-    public function thumbnails(string $uuid): array
+    public function thumbnails(string $uuid, ?string $thumbnailUrl = null): array
     {
-        return $this->data('GET', '/videos/' . rawurlencode($uuid) . '/thumbnails')['thumbnails'] ?? [];
+        $frames = $this->data('GET', '/videos/' . rawurlencode($uuid) . '/thumbnails')['thumbnails'] ?? [];
+
+        if ($thumbnailUrl === null || preg_match('/^(.+\/thumb_)\d+(\.\w+)$/', $thumbnailUrl, $match) !== 1) {
+            return $frames;
+        }
+
+        return array_map(fn (array $frame) => [
+            'index' => (int)$frame['index'],
+            'url'   => $match[1] . sprintf('%02d', (int)$frame['index']) . $match[2],
+        ], $frames);
     }
 
     /**
